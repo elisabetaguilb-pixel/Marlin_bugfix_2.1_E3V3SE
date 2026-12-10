@@ -708,6 +708,42 @@ void resume_print(
   // Load the new filament
   load_filament(slow_load_length, fast_load_length, purge_length, max_beep_count, show_lcd, nozzle_timed_out, PAUSE_MODE_SAME DXC_PASS);
 
+  // ===== LIMPIEZA AUTOMATICA DE BOQUILLA =====
+
+if (!motion.axes_should_home()) {
+
+  constexpr uint8_t CLEANING_CYCLES = 3;
+  constexpr float CLEANING_DISTANCE = 30.0f;
+  constexpr feedRate_t CLEANING_SPEED = 12000;
+
+  for (uint8_t i = 0; i < CLEANING_CYCLES; i++) {
+
+    // Movimiento hacia la derecha
+    motion.destination.set(
+      MIN(motion.position.x + CLEANING_DISTANCE, X_MAX_POS),
+      motion.position.y,
+      motion.position.z,
+      motion.position.e
+    );
+
+    motion.prepare_internal_move_to_destination(CLEANING_SPEED);
+
+    // Regreso rápido hacia la izquierda
+    motion.destination.set(
+      X_MIN_POS,
+      motion.position.y,
+      motion.position.z,
+      motion.position.e
+    );
+
+    motion.prepare_internal_move_to_destination(CLEANING_SPEED);
+  }
+
+  planner.synchronize();
+}
+
+// ===== FIN LIMPIEZA AUTOMATICA =====
+  
   if (targetTemp > 0) {
     thermalManager.setTargetHotend(targetTemp, motion.extruder);
     thermalManager.wait_for_hotend(motion.extruder, false);
@@ -718,31 +754,6 @@ void resume_print(
   // Check Temperature before moving hotend
   ensure_safe_temperature(DISABLED(BELTPRINTER));
 
-  // FILAMENT CUTTER - CORTE AUTOMATICO
-if (!motion.axes_should_home()) {
-
-  // Altura que subira el cabezal antes del corte
-  constexpr float CUTTER_Z_LIFT = 5.0f;
-
-  // Distancia de seguridad respecto al limite izquierdo
-  constexpr float CUTTER_X_OFFSET = 5.0f;
-
-  // Levantar cabezal en Z
-  motion.destination.set(
-    motion.position.x,
-    motion.position.y,
-    MIN(motion.position.z + CUTTER_Z_LIFT, Z_MAX_POS),
-    motion.position.e
-  );
-
-  motion.prepare_internal_move_to_destination(NOZZLE_PARK_Z_FEEDRATE);
-
-  // Desplazar cabezal completamente hacia la izquierda
-  motion.destination.x = X_MIN_POS + CUTTER_X_OFFSET;
-
-  motion.prepare_internal_move_to_destination(NOZZLE_PARK_XY_FEEDRATE);
-}
-// FIN CORTE AUTOMATICO
   // Retract to prevent oozing
   motion.unscaled_e_move(-(PAUSE_PARK_RETRACT_LENGTH), feedRate_t(PAUSE_PARK_RETRACT_FEEDRATE));
 
