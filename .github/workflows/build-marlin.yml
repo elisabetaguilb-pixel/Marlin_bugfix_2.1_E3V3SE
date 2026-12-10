@@ -132,11 +132,12 @@ jobs:
         run: pio run -e "${{ inputs.env }}" 2>&1 | tee build.log
 
       - name: Report memory usage
+        if: always()
         run: |
           {
             echo "### Firmware size (${{ github.ref_name }}, ${{ inputs.env }})"
             echo '```'
-            grep -E "^(RAM|Flash):" build.log
+            grep -E "^(RAM|Flash):" build.log || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
