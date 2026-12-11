@@ -708,42 +708,31 @@ void resume_print(
   // Load the new filament
   load_filament(slow_load_length, fast_load_length, purge_length, max_beep_count, show_lcd, nozzle_timed_out, PAUSE_MODE_SAME DXC_PASS);
 
-  // ===== LIMPIEZA AUTOMATICA DE BOQUILLA =====
+    // Limpieza de boquilla: 3 recorridos de 20 mm
+  {
+    const float cleaning_start_x = motion.position.x;
+    const float cleaning_end_x = cleaning_start_x + 20.0f;
 
-if (!motion.axes_should_home()) {
+    if (cleaning_end_x <= X_MAX_POS) {
+      for (uint8_t i = 0; i < 3; i++) {
+        motion.destination.set(
+          cleaning_end_x,
+          motion.position.y,
+          motion.position.z,
+          motion.position.e
+        );
+        motion.prepare_internal_move_to_destination(NOZZLE_PARK_XY_FEEDRATE);
 
-  constexpr uint8_t CLEANING_CYCLES = 3;
-  constexpr float CLEANING_DISTANCE = 30.0f;
-  constexpr feedRate_t CLEANING_SPEED = 12000;
-
-  for (uint8_t i = 0; i < CLEANING_CYCLES; i++) {
-
-    // Movimiento hacia la derecha
-    (motion.position.x + CLEANING_DISTANCE < X_MAX_POS)
-  ? motion.position.x + CLEANING_DISTANCE
-  : X_MAX_POS,
-      motion.position.y,
-      motion.position.z,
-      motion.position.e
-    );
-
-    motion.prepare_internal_move_to_destination(CLEANING_SPEED);
-
-    // Regreso rápido hacia la izquierda
-    motion.destination.set(
-      X_MIN_POS,
-      motion.position.y,
-      motion.position.z,
-      motion.position.e
-    );
-
-    motion.prepare_internal_move_to_destination(CLEANING_SPEED);
+        motion.destination.set(
+          cleaning_start_x,
+          motion.position.y,
+          motion.position.z,
+          motion.position.e
+        );
+        motion.prepare_internal_move_to_destination(NOZZLE_PARK_XY_FEEDRATE);
+      }
+    }
   }
-
-  planner.synchronize();
-}
-
-// ===== FIN LIMPIEZA AUTOMATICA =====
   
   if (targetTemp > 0) {
     thermalManager.setTargetHotend(targetTemp, motion.extruder);
