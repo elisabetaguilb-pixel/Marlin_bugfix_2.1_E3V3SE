@@ -719,8 +719,9 @@ if (!motion.axes_should_home()) {
   for (uint8_t i = 0; i < CLEANING_CYCLES; i++) {
 
     // Movimiento hacia la derecha
-    motion.destination.set(
-      MIN(motion.position.x + CLEANING_DISTANCE, X_MAX_POS),
+    (motion.position.x + CLEANING_DISTANCE < X_MAX_POS)
+  ? motion.position.x + CLEANING_DISTANCE
+  : X_MAX_POS,
       motion.position.y,
       motion.position.z,
       motion.position.e
