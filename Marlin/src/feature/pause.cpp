@@ -759,33 +759,6 @@ void resume_print(
   );
   motion.prepare_internal_move_to_destination(NOZZLE_PARK_XY_FEEDRATE);
 }
-
-    if (cleaning_end_x <= X_MAX_POS) {
-      for (uint8_t i = 0; i < 3; i++) {
-        motion.destination.set(
-          cleaning_end_x,
-          motion.position.y,
-          motion.position.z,
-          motion.position.e
-        );
-        motion.prepare_internal_move_to_destination(NOZZLE_PARK_XY_FEEDRATE);
-
-        motion.destination.set(
-          cleaning_start_x,
-          motion.position.y,
-          motion.position.z,
-          motion.position.e
-        );
-        motion.prepare_internal_move_to_destination(NOZZLE_PARK_XY_FEEDRATE);
-      }
-    }
-  }
-  
-  if (targetTemp > 0) {
-    thermalManager.setTargetHotend(targetTemp, motion.extruder);
-    thermalManager.wait_for_hotend(motion.extruder, false);
-  }
-
   ui.pause_show_message(PAUSE_MESSAGE_RESUME);
 
   // Check Temperature before moving hotend
