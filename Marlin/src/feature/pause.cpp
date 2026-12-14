@@ -486,7 +486,11 @@ bool pause_print(const float retract, const xyz_pos_t &park_point, const bool sh
   }
 
   // If axes don't need to home then the nozzle can park
-  if (do_park) nozzle.park(0, park_point); // Park the nozzle by doing a Minimum Z Raise followed by an XY Move
+  // Estacionamiento seguro para cambio de filamento
+  if (do_park) {
+    nozzle.park(2, park_point); // Elevar 2 mm y mover XY
+    motion.blocking_move_z(2.0f, NOZZLE_PARK_Z_FEEDRATE); // Bajar a Z=2 absoluto
+  } // Park the nozzle by doing a Minimum Z Raise followed by an XY Move
   if (!do_park) LCD_MESSAGE(MSG_PARK_FAILED);
 
   #if ENABLED(DUAL_X_CARRIAGE)
