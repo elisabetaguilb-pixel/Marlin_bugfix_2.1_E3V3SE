@@ -712,10 +712,53 @@ void resume_print(
   // Load the new filament
   load_filament(slow_load_length, fast_load_length, purge_length, max_beep_count, show_lcd, nozzle_timed_out, PAUSE_MODE_SAME DXC_PASS);
 
-    // Limpieza de boquilla: 3 recorridos de 20 mm
-  {
-    const float cleaning_start_x = motion.position.x;
-    const float cleaning_end_x = cleaning_start_x + 20.0f;
+// Limpieza de boquilla en cepillo frontal
+{
+  // Ir directamente al cepillo manteniendo la altura Z actual (Z2)
+  motion.destination.set(
+    59.2f,
+    -11.1f,
+    motion.position.z,
+    motion.position.e
+  );
+  motion.prepare_internal_move_to_destination(NOZZLE_PARK_XY_FEEDRATE);
+
+  // Bajar a la altura de limpieza
+  motion.blocking_move_z(0.2f, NOZZLE_PARK_Z_FEEDRATE);
+
+  // Primera pasada
+  motion.destination.set(62.0f, -11.0f, motion.position.z, motion.position.e);
+  motion.prepare_internal_move_to_destination(NOZZLE_PARK_XY_FEEDRATE);
+
+  motion.destination.set(88.0f, -11.0f, motion.position.z, motion.position.e);
+  motion.prepare_internal_move_to_destination(NOZZLE_PARK_XY_FEEDRATE);
+
+  // Segunda pasada
+  motion.destination.set(62.0f, -12.0f, motion.position.z, motion.position.e);
+  motion.prepare_internal_move_to_destination(NOZZLE_PARK_XY_FEEDRATE);
+
+  motion.destination.set(88.0f, -10.0f, motion.position.z, motion.position.e);
+  motion.prepare_internal_move_to_destination(NOZZLE_PARK_XY_FEEDRATE);
+
+  // Tercera pasada
+  motion.destination.set(62.0f, -12.0f, motion.position.z, motion.position.e);
+  motion.prepare_internal_move_to_destination(NOZZLE_PARK_XY_FEEDRATE);
+
+  motion.destination.set(88.0f, -11.0f, motion.position.z, motion.position.e);
+  motion.prepare_internal_move_to_destination(NOZZLE_PARK_XY_FEEDRATE);
+
+  // Elevar para salir del cepillo
+  motion.blocking_move_z(5.0f, NOZZLE_PARK_Z_FEEDRATE);
+
+  // Desplazamiento final equivalente a G1 X70
+  motion.destination.set(
+    70.0f,
+    motion.position.y,
+    motion.position.z,
+    motion.position.e
+  );
+  motion.prepare_internal_move_to_destination(NOZZLE_PARK_XY_FEEDRATE);
+}
 
     if (cleaning_end_x <= X_MAX_POS) {
       for (uint8_t i = 0; i < 3; i++) {
